@@ -27,7 +27,8 @@ export function useNavigationEventGuard(
   pathname: string,
   threshold = 500
 ) {
-  const navTimeRef = useRef(Date.now());
+  // Set by the layout effect on mount and on every pathname change
+  const navTimeRef = useRef(0);
 
   useLayoutEffect(() => {
     navTimeRef.current = Date.now();

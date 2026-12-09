@@ -4,6 +4,7 @@ import {
   useState,
   useRef,
   useEffect,
+  useLayoutEffect,
   useCallback,
   MouseEvent,
 } from "react";
@@ -60,12 +61,13 @@ export const WipeoutLink: FC<WipeoutLinkProps> = ({
   const pendingNavRef = useRef<(() => void) | null>(null);
   // Always-current refs so the deferred callback reads the latest props rather
   // than a closure snapshot captured at tap time.
+  const to = as === "link" ? (props.to as string) : undefined;
   const onClickRef = useRef(onClick);
-  onClickRef.current = onClick;
-  const toRef = useRef<string | undefined>(
-    as === "link" ? (props.to as string) : undefined,
-  );
-  toRef.current = as === "link" ? (props.to as string) : undefined;
+  const toRef = useRef(to);
+  useLayoutEffect(() => {
+    onClickRef.current = onClick;
+    toRef.current = to;
+  });
   // AnimationId (string) → registry lookup; inline Animation object → used directly
   const animationData = animation
     ? typeof animation === "string"
@@ -130,7 +132,7 @@ export const WipeoutLink: FC<WipeoutLinkProps> = ({
       return;
     }
 
-    const isExternal = as === "link" && !!toRef.current && isExternalUrl(toRef.current);
+    const isExternal = !!to && isExternalUrl(to);
 
     // Branch 1 — Wait-for-animation (default touch mode when animations are enabled)
     if (

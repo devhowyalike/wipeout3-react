@@ -1,21 +1,12 @@
-import { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useEffect } from "react";
+import { useRouteKeyedState } from "./useRouteKeyedState";
 
 /**
  * Manages the browser document title (prefixed with the app name). Stores the title per route
  * pathname and restores it when navigating back to that path.
  */
 export function useDocumentTitle() {
-  const location = useLocation();
-  const [documentTitle, setDocumentTitleState] = useState<string>("");
-  const [titleHistory, setTitleHistory] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    const savedTitle = titleHistory[location.pathname];
-    if (savedTitle) {
-      setDocumentTitleState(savedTitle);
-    }
-  }, [location, titleHistory]);
+  const [documentTitle, setDocumentTitle] = useRouteKeyedState();
 
   useEffect(() => {
     if (documentTitle) {
@@ -26,14 +17,6 @@ export function useDocumentTitle() {
       };
     }
   }, [documentTitle]);
-
-  const setDocumentTitle = (title: string) => {
-    setDocumentTitleState(title);
-    setTitleHistory((prev) => ({
-      ...prev,
-      [location.pathname]: title,
-    }));
-  };
 
   return {
     documentTitle,

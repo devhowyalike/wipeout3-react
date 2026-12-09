@@ -1,4 +1,4 @@
-import { ReactNode, useState, useLayoutEffect } from "react";
+import { ReactNode, useState } from "react";
 import type { ThemeName } from "@/types/Theme.types";
 import { PageContext } from "@/context/PageContext";
 import { useTheme } from "@/hooks/useTheme";
@@ -24,11 +24,8 @@ export function PageProvider({ children }: { children: ReactNode }) {
   const { footerSubtitle, setFooterSubtitle } = useFooterSubtitle();
   const { isFooterHidden, setFooterHidden } = useFooterHidden();
   const [isLoading, setLoading] = useState(true);
-  const [isThemeApplied, setThemeApplied] = useState(false);
-
-  useLayoutEffect(() => {
-    setThemeApplied(!!currentTheme);
-  }, [currentTheme]);
+  // setTheme applies the theme to the DOM synchronously, so it is applied once one is chosen
+  const isThemeApplied = !!currentTheme;
 
   return (
     <PageContext.Provider

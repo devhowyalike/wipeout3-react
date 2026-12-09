@@ -25,8 +25,17 @@ const DeveloperIconLayout = ({
   // Calculate bottom row count based on remaining members
   const bottomRowCount = totalMembers - topRowCount;
 
-  // Track the currently highlighted icon
-  const [highlightedIndex, setHighlightedIndex] = useState<number | null>(null);
+  // Whether the cycling highlight should run at all
+  const isCycleActive = cycleEnabled && !prefersReducedMotion;
+
+  // Track the currently highlighted icon (ignored while cycling is inactive)
+  const [cycleIndex, setHighlightedIndex] = useState<number | null>(null);
+  const highlightedIndex = isCycleActive ? cycleIndex : null;
+
+  // Reset the stored index when cycling stops so it restarts from the first icon
+  if (!isCycleActive && cycleIndex !== null) {
+    setHighlightedIndex(null);
+  }
 
   // Track if the cycle is paused (when user is hovering)
   const [isCyclePaused, setIsCyclePaused] = useState(false);
@@ -65,16 +74,9 @@ const DeveloperIconLayout = ({
 
   // Set up the cycling effect
   useEffect(() => {
-    // If cycling is disabled or user prefers reduced motion,
-    // clear any existing interval and reset the highlight
-    if (!cycleEnabled || prefersReducedMotion) {
-      if (cycleIntervalRef.current) {
-        clearInterval(cycleIntervalRef.current);
-        cycleIntervalRef.current = null;
-      }
-      setHighlightedIndex(null);
-      return;
-    }
+    // If cycling is disabled or user prefers reduced motion, don't cycle
+    // (the highlight is derived as null while inactive)
+    if (!isCycleActive) return;
 
     // Increment the highlighted index
     const incrementHighlight = () => {
@@ -100,7 +102,7 @@ const DeveloperIconLayout = ({
         cycleIntervalRef.current = null;
       }
     };
-  }, [isCyclePaused, cycleEnabled, prefersReducedMotion]);
+  }, [isCyclePaused, isCycleActive]);
 
   // Update developer details when the cycling highlight changes
   useEffect(() => {
@@ -143,8 +145,6 @@ const DeveloperIconLayout = ({
                 index={i}
                 onHover={handleIconHover}
                 isHighlighted={
-                  cycleEnabled &&
-                  !prefersReducedMotion &&
                   !isCyclePaused &&
                   highlightedIndex === i
                 }
@@ -162,8 +162,6 @@ const DeveloperIconLayout = ({
               index={i + topRowCount}
               onHover={handleIconHover}
               isHighlighted={
-                cycleEnabled &&
-                !prefersReducedMotion &&
                 !isCyclePaused &&
                 highlightedIndex === i + topRowCount
               }
@@ -177,8 +175,6 @@ const DeveloperIconLayout = ({
             index={teamMembers.length - 1}
             onHover={handleIconHover}
             isHighlighted={
-              cycleEnabled &&
-              !prefersReducedMotion &&
               !isCyclePaused &&
               highlightedIndex === teamMembers.length - 1
             }

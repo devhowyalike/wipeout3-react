@@ -26,13 +26,16 @@ const VerticalBillboard: React.FC<VerticalBillboardProps> = ({
   const sequenceRef = useRef<HTMLDivElement>(null);
   const sequenceHeightRef = useRef(0);
   const [isReady, setIsReady] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
+  const [isPaused, setIsPaused] = useState(prefersReducedMotion);
+  const [prevReducedMotion, setPrevReducedMotion] =
+    useState(prefersReducedMotion);
   const [isHovering, setIsHovering] = useState(false);
 
-  // Set initial pause state based on reduced motion preference
-  useEffect(() => {
+  // Follow the reduced motion preference when it changes
+  if (prevReducedMotion !== prefersReducedMotion) {
+    setPrevReducedMotion(prefersReducedMotion);
     setIsPaused(prefersReducedMotion);
-  }, [prefersReducedMotion]);
+  }
 
   useEffect(() => {
     if (!sequenceRef.current || !images.length) return;

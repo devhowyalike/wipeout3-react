@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => {
   // Direct import isn't possible because the module uses @/ aliases
   // that aren't resolved until the config is returned.
   const routeDefsContent = readFileSync(
-    path.resolve(__dirname, 'src/routes/routeDefinitions.ts'), 'utf-8'
+    path.resolve(import.meta.dirname, 'src/routes/routeDefinitions.ts'), 'utf-8'
   );
   const dynamicRoutes = [...routeDefsContent.matchAll(/path:\s*"([^"]+)"/g)]
     .map(m => m[1])
@@ -22,8 +22,8 @@ export default defineConfig(({ mode }) => {
   // constants, then injects a critical <style> block into index.html at
   // transform time (dev + build). Single source of truth; nothing hard-coded.
   function injectCriticalThemeCSS(): Plugin {
-    const cssPath = path.resolve(__dirname, 'src/styles/index.css');
-    const constantsPath = path.resolve(__dirname, 'src/config/constants.ts');
+    const cssPath = path.resolve(import.meta.dirname, 'src/styles/index.css');
+    const constantsPath = path.resolve(import.meta.dirname, 'src/config/constants.ts');
 
     return {
       name: 'inject-critical-theme-css',
@@ -111,7 +111,7 @@ export default defineConfig(({ mode }) => {
     },
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, './src')
+        '@': path.resolve(import.meta.dirname, './src')
       }
     },
     plugins: [
