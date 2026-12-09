@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { usePage } from "@/hooks/usePage";
 import { useOptions } from "@/hooks/useOptions";
+import { useBackNavigation } from "@/hooks/useBackNavigation";
 import FooterSkeleton from "./FooterSkeleton";
 import {
   DEFAULT_FOOTER_MENU_TITLE,
@@ -23,7 +24,7 @@ export default function Footer() {
     isLoading = false,
   } = usePage();
   const options = useOptions();
-  const navigate = useNavigate();
+  const goBack = useBackNavigation();
   const location = useLocation();
   const [shouldLoadSoundToggle, setShouldLoadSoundToggle] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -50,8 +51,8 @@ export default function Footer() {
       const url = options.psygnosisUrl ? PSYGNOSIS_URL : GITHUB_URL;
       window.open(url, "_blank", "noopener,noreferrer");
     } else {
-      // otherwise go back one page
-      navigate(-1);
+      // otherwise go back, or up the menu hierarchy on direct entry
+      goBack();
     }
   };
 

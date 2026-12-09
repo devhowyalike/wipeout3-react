@@ -6,7 +6,8 @@ import {
   ReactNode,
   useRef,
 } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import { useBackNavigation } from "@/hooks/useBackNavigation";
 
 type EscapeHandler = () => void;
 
@@ -23,20 +24,20 @@ export const EscapeContext = createContext<EscapeContextType | undefined>(
 
 /**
  * Provides a stacked escape-key handler system; the most recently registered handler fires first,
- * falling back to browser back-navigation when no handlers are registered.
+ * falling back to back-navigation (see `useBackNavigation`) when no handlers are registered.
  */
 export function EscapeNavigation({ children }: { children: ReactNode }) {
-  const navigate = useNavigate();
+  const goBack = useBackNavigation();
   const location = useLocation();
   const handlersRef = useRef<EscapeHandler[]>([]);
   // Refs let the stable keydown listener (attached once, never re-created)
   // always read the latest values without closing over stale state.
-  const navigateRef = useRef(navigate);
+  const goBackRef = useRef(goBack);
   const pathnameRef = useRef(location.pathname);
 
   useEffect(() => {
-    navigateRef.current = navigate;
-  }, [navigate]);
+    goBackRef.current = goBack;
+  }, [goBack]);
 
   useEffect(() => {
     pathnameRef.current = location.pathname;
@@ -51,7 +52,7 @@ export function EscapeNavigation({ children }: { children: ReactNode }) {
   }, []);
 
   // Empty deps → listener attached once, never torn down/re-attached on route
-  // changes. Reads navigate and pathname through refs so the closure is never
+  // changes. Reads goBack and pathname through refs so the closure is never
   // stale. preventDefault on both paths suppresses the native dialog `cancel`
   // event that the browser would otherwise fire on any open <dialog>.
   useEffect(() => {
@@ -64,7 +65,7 @@ export function EscapeNavigation({ children }: { children: ReactNode }) {
           lastHandler();
         } else if (pathnameRef.current !== "/") {
           e.preventDefault();
-          navigateRef.current(-1);
+          goBackRef.current();
         }
       }
     };
