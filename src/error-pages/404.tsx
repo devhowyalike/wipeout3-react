@@ -2,12 +2,13 @@ import AngryManIcon from "@/components/Icons/AngryManIcon";
 import Page from "@/components/Page";
 import { Headline } from "@/components/Typography/Headline";
 import { useOptions } from "@/hooks/useOptions";
+import { useBackNavigation } from "@/hooks/useBackNavigation";
 import { bodyTextClass } from "@/utils/textStyles";
 
 const Page404 = () => {
   const { xsText } = useOptions();
   const textClass = bodyTextClass(xsText);
-  const goBack = () => window.history.back();
+  const goBack = useBackNavigation();
   const goHome = () => (window.location.href = "/");
 
   return (
