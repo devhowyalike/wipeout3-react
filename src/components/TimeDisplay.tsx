@@ -30,20 +30,25 @@ function msToTimeParts(remaining: number) {
 export default function TimeDisplay() {
   const { xsText, countdownToggle } = useOptions();
   const prefersReducedMotion = useReducedMotion();
-  const [isPaused, setIsPaused] = useState(false);
+  const [isPaused, setIsPaused] = useState(prefersReducedMotion);
+  const [prevReducedMotion, setPrevReducedMotion] =
+    useState(prefersReducedMotion);
   const [scale, setScale] = useState(
     Math.min(1, window.innerWidth / BEGIN_SCALING_WIDTH),
   );
 
   const elapsedBeforePauseRef = useRef(0);
-  const runStartRef = useRef(Date.now());
+  // Set by the countdown effect before each run
+  const runStartRef = useRef(0);
   const [timeParts, setTimeParts] = useState(() =>
     msToTimeParts(INITIAL_TOTAL_MS),
   );
 
-  useEffect(() => {
+  // Follow the reduced motion preference when it changes
+  if (prevReducedMotion !== prefersReducedMotion) {
+    setPrevReducedMotion(prefersReducedMotion);
     setIsPaused(prefersReducedMotion);
-  }, [prefersReducedMotion]);
+  }
 
   useEffect(() => {
     const handleResize = () => {

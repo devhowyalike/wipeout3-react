@@ -29,6 +29,13 @@ export const HoverAnimation: React.FC<HoverAnimationProps> = ({
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hasEnded, setHasEnded] = useState(false);
+  const [prevIsVisible, setPrevIsVisible] = useState(isVisible);
+
+  // Reset the ended flag each time the clip is shown again
+  if (prevIsVisible !== isVisible) {
+    setPrevIsVisible(isVisible);
+    if (isVisible) setHasEnded(false);
+  }
   const animationSources = animationData?.folder && animationData?.sources
     ? createVideoSources(animationData.folder, animationData.sources)
     : undefined;
@@ -36,7 +43,6 @@ export const HoverAnimation: React.FC<HoverAnimationProps> = ({
   useEffect(() => {
     if (videoRef.current) {
       if (isVisible) {
-        setHasEnded(false);
         videoRef.current.currentTime = 0;
         videoRef.current.play().catch((err) => {
           console.log("Video autoplay failed:", err);
