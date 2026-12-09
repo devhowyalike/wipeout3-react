@@ -21,6 +21,8 @@ Modals are always centered and capped at `1730px` regardless of the `wideCenter`
 
 The footer bar is always capped at `1730px` to keep the navigation controls, sound toggle, and settings button accessible on ultra-wide screens, but is only centered when `wideCenter` is enabled.
 
+Menu hover animation clips are absolutely positioned relative to the page content box (the `relative` wrapper around `<Outlet />` in `Layout`), so they move with the menu when `wideCenter` centers the content. Full-screen overlays such as `Loading` use `position: fixed` so they still cover the whole viewport rather than the centered content box.
+
 ## Modal Overlays Option
 
 The `modal` option toggle is hidden in the Options menu (`OptionsAccordion`) on breakpoints below `lg`, as these are likely touch-enabled viewport sizes where pop-up windows are not supported — modals are always used there regardless of the setting.

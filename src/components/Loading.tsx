@@ -16,7 +16,7 @@ export default function Loading({ delay = 300 }) {
   if (!showLoading) return null;
 
   return (
-    <div className="min-h-screen bg-neutral-800 absolute top-0 left-0 z-10 w-full h-full">
+    <div className="bg-neutral-800 fixed inset-0 z-10">
       <div className="pl-6 pt-6">
         <div className="flex items-center">
           <svg

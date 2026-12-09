@@ -49,7 +49,9 @@ function LayoutContent() {
         {/* tabIndex={-1} receives programmatic focus on route changes and as a
             fallback when a modal's original trigger unmounts. */}
         <main ref={mainRef} tabIndex={-1} className="flex-1 overflow-auto min-h-0">
-          <div className={`w-full h-full px-6 py-6 ${wideCenter ? "w3-app-max-width mx-auto" : ""}`}>
+          {/* `relative` anchors menu hover clips (HoverAnimation) to the content
+              box so they follow it when `wideCenter` centers the layout. */}
+          <div className={`relative w-full h-full px-6 py-6 ${wideCenter ? "w3-app-max-width mx-auto" : ""}`}>
             <Outlet />
           </div>
         </main>
